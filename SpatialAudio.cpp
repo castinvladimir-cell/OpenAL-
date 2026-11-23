@@ -1,5 +1,6 @@
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include "AudioConnect.h"
 #include "Sound.h"
 
