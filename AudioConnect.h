@@ -1,15 +1,12 @@
 #pragma once
-
-#include <AL/alc.h>
+#include <memory>
 
 class AudioConnect
 {
 private:
-	ALCdevice* device_ = nullptr;
-	ALCcontext* context_ = nullptr;
-
-	void legitcheck_(int function = 0); // проверки после шагов конструктора
-
+	struct Impl;
+	std::unique_ptr<Impl> pimpl_;
+	
 public:
 	AudioConnect();
 	~AudioConnect(); // закрываем в обратном порядке

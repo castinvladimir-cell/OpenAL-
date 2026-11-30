@@ -3,51 +3,66 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <AL/alc.h>
 
-void AudioConnect::legitcheck_(int function) {
+struct AudioConnect::Impl {
+	ALCdevice* device = nullptr;
+	ALCcontext* context = nullptr;
 
-	if (device_ == nullptr && function == 1) {
+	Impl();
+	~Impl();
+
+	void legitcheck_(int function = 0); // проверки после шагов конструктора
+};
+
+void AudioConnect::Impl::legitcheck_(int function) {
+
+	if (device == nullptr && function == 1) {
 		std::cout << "Ошибка 1 (" << std::endl;
 		throw std::runtime_error("Error: there is no device connected");
 	}
 
-	if (context_ == nullptr && function == 2) {
-		alcCloseDevice(device_);
+	if (context == nullptr && function == 2) {
+		alcCloseDevice(device);
 		std::cout << "Ошибка 2 (" << std::endl;
 		throw std::runtime_error("Error: there is no context created");
 	}
 
-	if (alcGetCurrentContext() != context_ && function == 3) {
-		alcDestroyContext(context_);
-		alcCloseDevice(device_);
+	if (alcGetCurrentContext() != context && function == 3) {
+		alcDestroyContext(context);
+		alcCloseDevice(device);
 		std::cout << "Ошибка 3 (" << std::endl;
 		throw std::runtime_error("Error: context is not current");
 	}
 }
 
-AudioConnect::AudioConnect() {
+AudioConnect::Impl::Impl() {
 
-	device_ = alcOpenDevice(nullptr); // устройство по умолчанию
+	device = alcOpenDevice(nullptr); // устройство по умолчанию
 	legitcheck_(1);
 
-	context_ = alcCreateContext(device_, nullptr); // контекст на устройстве
+	context = alcCreateContext(device, nullptr); // контекст на устройстве
 	legitcheck_(2);
 
-	alcMakeContextCurrent(context_); // делаем контекст текущим
+	alcMakeContextCurrent(context); // делаем контекст текущим
 	legitcheck_(3);
 
-	std::string devicename = alcGetString(device_, ALC_DEVICE_SPECIFIER);
+	std::string devicename = alcGetString(device, ALC_DEVICE_SPECIFIER);
 
 	std::cout << devicename << std::endl;
 }
 
-AudioConnect::~AudioConnect() {
-	if (alcGetCurrentContext() == context_) {
+AudioConnect::Impl::~Impl() {
+	if (alcGetCurrentContext() == context) {
 		alcMakeContextCurrent(nullptr);
-		alcDestroyContext(context_);
-		alcCloseDevice(device_);
+		alcDestroyContext(context);
+		alcCloseDevice(device);
 	} else {
-		alcDestroyContext(context_);
-		alcCloseDevice(device_);
+		alcDestroyContext(context);
+		alcCloseDevice(device);
 	}
 }
+
+AudioConnect::AudioConnect() : pimpl_(std::make_unique<Impl>()) { }
+
+AudioConnect::~AudioConnect() = default; 
