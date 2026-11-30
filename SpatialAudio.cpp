@@ -13,12 +13,13 @@ int main()
 {
 	std::cout << "Programm started..." << std::endl;
 	try {
-		AudioConnect a; // подключаемся к устройству
-		Sound s; 	   // загружаем Deep.wav, создаём буфер и источник
+		AudioConnect a;           // подключаемся к устройству
+		Sound s("Deep.wav");     // загружаем Deep.wav, создаём буфер и источник
+		Sound beep("Beep.wav"); // ровный тон для пролёта (Доплер)
 
 		bool work = true;
 		while (work) {
-			std::cout << std::endl << "1 play  2 stop  3 volume  4 left-right  5 circle  6 exit" << std::endl << "> ";
+			std::cout << std::endl << "1 play  2 stop  3 volume  4 left-right  5 circle  6 flyby  7 exit" << std::endl << "> ";
 
 			int choice = 0;
 			if (!(std::cin >> choice)) { // ввели не число
@@ -61,6 +62,13 @@ int main()
 					std::cout << "Done" << std::endl;
 					break;
 				case 6:
+					std::cout << "Flying by..." << std::endl;
+					beep.play();
+					beep.flyBy(); // меню ждёт, пока пролёт закончится
+					beep.stop();
+					std::cout << "Done" << std::endl;
+					break;
+				case 7:
 					work = false; // выходим из цикла, потом сработают деструкторы
 					break;
 				default:
