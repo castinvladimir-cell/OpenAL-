@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bin: build/Release        # мсвк кладёт ехе в папку конфигурации
+          - os: ubuntu-latest
+            bin: build
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (vcpkg + CMake)
+        shell: bash
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Run menu and record sound
+        shell: bash
+        working-directory: ${{ matrix.bin }}
+        timeout-minutes: 3
+        env:
+          ALSOFT_CONF: ${{ github.workspace }}/ci/alsoft.conf
+        run: |
+          # 1 play, 3 volume 50, 4 left-right, 5 circle, 6 flyby, 7 exit
+          printf '1\n3\n50\n4\n5\n6\n7\n' | ./SpatialAudio
+          ls -l output.wav
+          test -s output.wav
+
+      - name: Upload recording
+        uses: actions/upload-artifact@v4
+        with:
+          name: sound-${{ matrix.os }}
+          path: ${{ matrix.bin }}/output.wav
+          if-no-files-found: error
