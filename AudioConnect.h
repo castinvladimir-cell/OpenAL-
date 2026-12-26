@@ -9,5 +9,5 @@ private:
 	
 public:
 	AudioConnect();
-	~AudioConnect(); // закрываем в обратном порядке
+   ~AudioConnect(); // закрываем в обратном порядке
 };

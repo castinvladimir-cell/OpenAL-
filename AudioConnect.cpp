@@ -6,11 +6,11 @@
 #include <AL/alc.h>
 
 struct AudioConnect::Impl {
-	ALCdevice* device = nullptr;
+	ALCdevice*  device  = nullptr;
 	ALCcontext* context = nullptr;
 
 	Impl();
-	~Impl();
+   ~Impl();
 
 	void legitcheck_(int function = 0); // проверки после шагов конструктора
 };

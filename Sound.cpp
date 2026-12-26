@@ -15,26 +15,26 @@ struct Sound::Impl {
         float z = 0;
     };
 
-    static constexpr float step_      = 0.25f;        // шаг по оси X
-    static constexpr int earSteps_    = 16;          // шагов от центра до уха
-    static constexpr int oxPasses_    = 2;          // проходов слева направо
-    static constexpr int oxPause_     = 50;        // пауза между шагами, мс
-    static constexpr float oxSpeed_   = step_ / (static_cast<float>(oxPause_) / 1000.0f); // скорость слева направо, ед/с
-    static constexpr float flyMult_   = 3.0f;                                            // во сколько раз пролёт быстрее
-    static constexpr float oxSpeedDop_= oxSpeed_ * flyMult_;                             // скорость пролёта, ед/с
-    static constexpr float flyStartX_ = -15.0f;                                          // откуда начинается пролёт по X
-    static constexpr int flyParts_    = 3;                                               // сколько раз подряд вызывается rEar
-    static constexpr float lineZ_     = -2.0f;    // линия чуть впереди слушателя
-    static constexpr float radius_    = 3.0f;    // радиус круга
-    static constexpr float angleStep_ = 0.25f;  // шаг угла, радианы
-    static constexpr int circleSteps_ = 50;    // шагов по кругу
-    static constexpr int circlePause_ = 100;  // пауза между шагами, мс
+    static constexpr float step_        = 0.25f;        // шаг по оси X
+    static constexpr int   earSteps_    = 16;          // шагов от центра до уха
+    static constexpr int   oxPasses_    = 2;          // проходов слева направо
+    static constexpr int   oxPause_     = 50;        // пауза между шагами, мс
+    static constexpr float oxSpeed_     = step_ / (static_cast<float>(oxPause_) / 1000.0f);   // скорость слева направо, ед/с
+    static constexpr float flyMult_     = 3.0f;                                              // во сколько раз пролёт быстрее
+    static constexpr float oxSpeedDop_  = oxSpeed_ * flyMult_;                              // скорость пролёта, ед/с
+    static constexpr float flyStartX_   = -15.0f;                                          // откуда начинается пролёт по X
+    static constexpr int   flyParts_    = 3;                                              // сколько раз подряд вызывается rEar
+    static constexpr float lineZ_       = -2.0f;    // линия чуть впереди слушателя
+    static constexpr float radius_      = 3.0f;    // радиус круга
+    static constexpr float angleStep_   = 0.25f;  // шаг угла, радианы
+    static constexpr int   circleSteps_ = 50;    // шагов по кругу
+    static constexpr int   circlePause_ = 100;  // пауза между шагами, мс
 
-    ALuint TapeRec_ = 0; // источник (магнитофон)
+    ALuint TapeRec_ = 0;  // источник (магнитофон)
     ALuint Buffer_  = 0; // буфер (кассета)
-    float volumein  = 0.5;
-    Vec3 pos_;        // позиция источника
-    Vec3 sped_;      // Скорость источника для Доплера
+    float  volumein = 0.5;
+    Vec3   pos_;        // позиция источника
+    Vec3   sped_;      // Скорость источника для Доплера
 
     std::vector<short> readFile(const std::string& fileName, SF_INFO& info); // открыть wav, прочитать звук, закрыть
     ALenum chooseFormat(int channels); // моно или стерео
@@ -60,9 +60,9 @@ struct Sound::Impl {
 
 Sound::Impl::Impl(const std::string& fileName) {   // здесь происходит логика преобразований над звуком для работы с ним
     SF_INFO info {};                              // сведения о файле, поля обнулены
-    std::vector<short> squanch = readFile(fileName, info); // Лежит звук
+    std::vector<short> samples = readFile(fileName, info); // Лежит звук
     ALenum curForm = chooseFormat(info.channels);
-    createBuffer(squanch, curForm, info.samplerate);
+    createBuffer(samples, curForm, info.samplerate);
     createSource();
     // Громкость
     alSourcef(TapeRec_, AL_GAIN, volumein);
@@ -78,16 +78,16 @@ std::vector<short> Sound::Impl::readFile(const std::string& fileName, SF_INFO& i
     if (curfile == nullptr) {
         throw std::runtime_error("Error: file is not exist");
     }
-    std::vector<short> squanch(info.frames * info.channels); // кадры умножить на каналы
+    std::vector<short> samples(info.frames * info.channels); // кадры умножить на каналы
 
-    sf_count_t count = sf_readf_short(curfile, squanch.data(), info.frames); // сколько кадров прочитали
+    sf_count_t count = sf_readf_short(curfile, samples.data(), info.frames); // сколько кадров прочитали
     sf_close(curfile);
 
     if (count < 1) {
         throw std::runtime_error("Error: cannot read file");
     }
-    squanch.resize(count * info.channels); // оставляем только прочитанное
-    return squanch;
+    samples.resize(count * info.channels); // оставляем только прочитанное
+    return samples;
 }
 
 ALenum Sound::Impl::chooseFormat(int channels) {
@@ -113,7 +113,6 @@ void Sound::Impl::createBuffer(const std::vector<short>& samples, ALenum format,
 }
 
 void Sound::Impl::createSource() {
-    // Ага. Ухты, ничего себе
     alGenSources(1, &TapeRec_);
     alSourcei(TapeRec_, AL_BUFFER, Buffer_);
 
@@ -213,12 +212,12 @@ void Sound::Impl::flyBy() {
     nuller();                          // обратно в центр, скорость в ноль
 }
 
-Sound::Sound(const std::string& fileName) : pimpl_(std::make_unique<Impl>(fileName)) {} // Impl загружает файл и создаёт буфер с источником
+Sound::Sound(const std::string& fileName) : pimpl_(std::make_unique<Impl>(fileName)) { } // Impl загружает файл и создаёт буфер с источником
 Sound::~Sound() = default; // удаляет Impl, а его деструктор удаляет источник и буфер
 
-float Sound::volume(float volume) { return pimpl_->volume(volume); }
-void Sound::play()                { pimpl_->play(); }
-void Sound::stop()                { pimpl_->stop(); }
-void Sound::playOX()              { pimpl_->playOX(); }
-void Sound::aroundcircle()        { pimpl_->aroundcircle(); }
-void Sound::flyBy()               { pimpl_->flyBy(); }
+float Sound::volume(float volume)  { return pimpl_->volume(volume); }
+void  Sound::play()                { pimpl_->play();                }
+void  Sound::stop()                { pimpl_->stop();                }
+void  Sound::playOX()              { pimpl_->playOX();              }
+void  Sound::aroundcircle()        { pimpl_->aroundcircle();        }
+void  Sound::flyBy()               { pimpl_->flyBy();               }

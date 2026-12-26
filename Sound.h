@@ -13,9 +13,9 @@ public:
     ~Sound();
 
     float volume(float volume); // проценты в громкость от 0 до 1
-    void play();
-    void stop();
-    void playOX();
-    void aroundcircle();
-    void flyBy(); // пролёт (Доплер)
+    void  play();
+    void  stop();
+    void  playOX();
+    void  aroundcircle();
+    void  flyBy(); // пролёт (Доплер)
 };
